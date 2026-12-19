@@ -69,21 +69,25 @@
   <link rel="preconnect" href="https://static.wixstatic.com" crossorigin="">
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin="">
 
+  <link rel="preload" as="image" href="assets/christmas/intro/intro-bg.webp" fetchpriority="high">
   <link rel="preload" as="image"
     href="https://static.wixstatic.com/media/9881b8_16e714ef67304ad7812d38944b0b0b16~mv2.png/v1/crop/x_0,y_92,w_5000,h_1065/fill/w_1500,h_320,al_c,q_100,enc_avif,quality_auto/ROKEA%20horizontal%20logo%20(1).png"
     fetchpriority="high">
-  <link rel="preload" as="image" href="assets/christmas/cloude/herosection.png" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/secondsectiontwo.png">
-  <link rel="preload" as="image" href="assets/3rdsection.png">
 
-  <link
+  <link rel="preload" as="style"
     href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&amp;family=Cinzel:wght@400;600;700;800;900&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&amp;family=Poppins:wght@300;400;500;600;700&amp;family=Great+Vibes&amp;display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&amp;family=Cinzel:wght@400;600;700;800;900&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&amp;family=Poppins:wght@300;400;500;600;700&amp;family=Great+Vibes&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  </noscript>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./mobile.css">
   <link rel="stylesheet" href="./custom-blouse.css">
-  <link rel="stylesheet" href="./christmas.css">
+  <link rel="stylesheet" href="./christmas.css?v=20261214e">
   <!-- Razorpay SDK -->
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer=""></script>
   <!-- Firebase SDK -->
@@ -126,17 +130,62 @@
   <!-- SPLASH SCREEN -->
   <div id="splashScreen" class="splash-screen">
     <script>
-      if (sessionStorage.getItem('splashPlayed') === 'true') {
-        document.getElementById('splashScreen').style.display = 'none';
-      }
+      (function () {
+        var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        var isReload = nav && nav.type === 'reload';
+        if (!isReload && sessionStorage.getItem('xmasIntroPlayed') === 'true') {
+          document.getElementById('splashScreen').style.display = 'none';
+        }
+      })();
     </script>
+    <div class="splash-scene" aria-hidden="true">
+      <div class="splash-obj splash-bg-tree">
+        <img src="assets/christmas/intro/obj-bg-tree.webp" alt="" loading="eager" fetchpriority="high" decoding="async">
+      </div>
+
+      <div class="splash-corner-tl">
+        <img class="splash-obj splash-top-red-bauble" src="assets/christmas/intro/obj-top-red-bauble.webp" alt="" loading="eager" fetchpriority="high" decoding="async">
+        <img class="splash-obj splash-top-gold-bauble" src="assets/christmas/intro/obj-top-gold-bauble.webp" alt="" loading="eager" fetchpriority="high" decoding="async">
+        <img class="splash-obj splash-top-branch" src="assets/christmas/intro/obj-top-branch.webp" alt="" loading="eager" fetchpriority="high" decoding="async">
+      </div>
+
+      <img class="splash-obj splash-ribbon" src="assets/christmas/intro/obj-ribbon.webp" alt="" loading="eager" fetchpriority="high" decoding="async">
+
+      <div class="splash-corner-br">
+        <span class="splash-obj splash-br-glow"></span>
+        <img class="splash-obj splash-bottom-branch" src="assets/christmas/intro/obj-bottom-branch.webp" alt="" loading="eager" fetchpriority="high" decoding="async">
+        <img class="splash-obj splash-bottom-red-bauble" src="assets/christmas/intro/obj-bottom-red-bauble.webp" alt="" loading="eager" fetchpriority="high" decoding="async">
+      </div>
+    </div>
+    <canvas id="splashSnowCanvas" class="splash-snow-canvas" aria-hidden="true"></canvas>
     <div class="splash-content">
       <img id="splashLogo"
         src="https://static.wixstatic.com/media/9881b8_16e714ef67304ad7812d38944b0b0b16~mv2.png/v1/crop/x_0,y_92,w_5000,h_1065/fill/w_1500,h_320,al_c,q_100,enc_avif,quality_auto/ROKEA%20horizontal%20logo%20(1).png"
         alt="ROKEA by RK" class="splash-logo-img" loading="eager" fetchpriority="high" decoding="async" width="800"
         height="800">
+      <div class="splash-collection-lockup">
+        <p class="splash-collection-title">CHRISTMAS COLLECTION</p>
+        <p class="splash-collection-sub">COMING SOON</p>
+        <div class="splash-collection-divider" aria-hidden="true">
+          <span class="splash-divider-line"></span>
+          <span class="splash-divider-star">
+            <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+              <path d="M16 1 L18.2 13.8 L31 16 L18.2 18.2 L16 31 L13.8 18.2 L1 16 L13.8 13.8 Z" fill="url(#splashStarGrad)"/>
+              <circle cx="16" cy="16" r="3.2" fill="#FFFDF5"/>
+              <defs>
+                <radialGradient id="splashStarGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="40%" stop-color="#FFE49E"/>
+                  <stop offset="100%" stop-color="#D99B38" stop-opacity="0.1"/>
+                </radialGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="splash-divider-line"></span>
+        </div>
+      </div>
     </div>
-    <div class="splash-scroll-indicator">
+    <div class="splash-scroll-indicator" role="button" tabindex="0" aria-label="Scroll to discover">
       <span class="splash-scroll-text">Scroll to Discover</span>
       <div class="splash-scroll-mouse">
         <div class="splash-scroll-wheel"></div>
@@ -214,6 +263,233 @@
       </div>
     </div>
   </nav>
+  <script>
+    (function () {
+      var splashScreen = document.getElementById('splashScreen');
+      var splashLogo = document.getElementById('splashLogo');
+      var navLogoImg = document.getElementById('navLogoImg');
+      if (!splashScreen || !splashLogo || !navLogoImg) return;
+
+      splashScreen.dataset.introWired = '1';
+      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var isReload = !!(navEntry && navEntry.type === 'reload');
+      var hasSplashPlayed = !isReload && sessionStorage.getItem('xmasIntroPlayed') === 'true';
+
+      if (hasSplashPlayed) {
+        splashScreen.style.display = 'none';
+        navLogoImg.style.opacity = '1';
+        return;
+      }
+
+      sessionStorage.setItem('xmasIntroPlayed', 'true');
+      navLogoImg.style.opacity = '0';
+      navLogoImg.style.transition = 'opacity 0.5s ease';
+      document.documentElement.classList.add('xmas-splash-lock');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+
+      var startSnow = function () {
+        var canvas = splashScreen.querySelector('#splashSnowCanvas');
+        if (!canvas) return function () {};
+        var ctx = canvas.getContext('2d', { alpha: true });
+        if (!ctx) return function () {};
+
+        var width = 0, height = 0, dpr = 1, rafId = null, running = true;
+        var resize = function () {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = splashScreen.clientWidth || window.innerWidth;
+          height = splashScreen.clientHeight || window.innerHeight;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+
+        var makeCrystal = function (warm) {
+          var size = 48, c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          var g = c.getContext('2d'), r = 18;
+          g.translate(size / 2, size / 2);
+          g.strokeStyle = warm ? '#FFF2D6' : '#FFFFFF';
+          g.lineWidth = 1.9; g.lineCap = 'round';
+          var bPos = r * 0.58, bLen = r * 0.34;
+          g.beginPath();
+          for (var a = 0; a < 6; a++) {
+            var th = (a * Math.PI) / 3, cs = Math.cos(th), sn = Math.sin(th);
+            g.moveTo(0, 0); g.lineTo(cs * r, sn * r);
+            var bx = cs * bPos, by = sn * bPos;
+            g.moveTo(bx, by); g.lineTo(bx + Math.cos(th + 0.68) * bLen, by + Math.sin(th + 0.68) * bLen);
+            g.moveTo(bx, by); g.lineTo(bx + Math.cos(th - 0.68) * bLen, by + Math.sin(th - 0.68) * bLen);
+          }
+          g.stroke();
+          g.fillStyle = 'rgba(255, 250, 240, 0.92)';
+          g.beginPath(); g.arc(0, 0, 2.2, 0, Math.PI * 2); g.fill();
+          return c;
+        };
+
+        var makeDot = function (warm) {
+          var size = 24, c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          var g = c.getContext('2d'), h = size / 2;
+          var gr = g.createRadialGradient(h, h, 0, h, h, h);
+          gr.addColorStop(0, warm ? 'rgba(255,244,220,1)' : 'rgba(255,255,255,1)');
+          gr.addColorStop(0.5, warm ? 'rgba(255,244,220,0.45)' : 'rgba(255,255,255,0.45)');
+          gr.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = gr; g.fillRect(0, 0, size, size);
+          return c;
+        };
+
+        var crystals = [makeCrystal(false), makeCrystal(true)];
+        var dots = [makeDot(false), makeDot(true)];
+        var compact = width < 768;
+        var dotN = compact ? 34 : 58, cryN = compact ? 14 : 24;
+        var makeFlake = function (isCry, randY) {
+          return {
+            isCry: isCry,
+            x: Math.random() * width,
+            y: randY ? Math.random() * height : -24 - Math.random() * (height * 0.25),
+            size: isCry ? 9 + Math.random() * 14 : 3.2 + Math.random() * 6.5,
+            vy: isCry ? 0.55 + Math.random() * 0.8 : 0.45 + Math.random() * 1.05,
+            amp: 0.28 + Math.random() * 0.65,
+            freq: 0.008 + Math.random() * 0.014,
+            ph: Math.random() * Math.PI * 2,
+            ang: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.016,
+            a: isCry ? 0.42 + Math.random() * 0.46 : 0.28 + Math.random() * 0.58,
+            wi: Math.random() < 0.25 ? 1 : 0
+          };
+        };
+
+        var flakes = [];
+        for (var i = 0; i < dotN; i++) flakes.push(makeFlake(false, true));
+        for (var j = 0; j < cryN; j++) flakes.push(makeFlake(true, true));
+
+        var lastT = performance.now(), frames = 0;
+        var tick = function (now) {
+          if (!running) return;
+          var dt = Math.min((now - lastT) / 16.6667, 2.5);
+          lastT = now;
+          frames += dt;
+          ctx.clearRect(0, 0, width, height);
+          for (var k = 0; k < flakes.length; k++) {
+            var f = flakes[k];
+            f.y += f.vy * dt;
+            f.x += Math.sin(frames * f.freq + f.ph) * f.amp * dt;
+            f.ang += f.spin * dt;
+            if (f.y > height + 28) { flakes[k] = makeFlake(f.isCry, false); continue; }
+            if (f.x < -24) f.x = width + 24;
+            else if (f.x > width + 24) f.x = -24;
+            ctx.globalAlpha = f.a;
+            if (f.isCry) {
+              ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.ang);
+              ctx.drawImage(crystals[f.wi], -f.size * 0.5, -f.size * 0.5, f.size, f.size);
+              ctx.restore();
+            } else {
+              ctx.drawImage(dots[f.wi], f.x - f.size * 0.5, f.y - f.size * 0.5, f.size, f.size);
+            }
+          }
+          ctx.globalAlpha = 1;
+          rafId = requestAnimationFrame(tick);
+        };
+        window.addEventListener('resize', resize);
+        rafId = requestAnimationFrame(tick);
+        return function () {
+          running = false;
+          if (rafId !== null) cancelAnimationFrame(rafId);
+          window.removeEventListener('resize', resize);
+        };
+      };
+
+      var stopSnow = null;
+      var bootIntro = function () {
+        if (!splashScreen.classList.contains('splash-ready')) {
+          splashScreen.classList.add('splash-ready');
+          if (!stopSnow) stopSnow = startSnow();
+        }
+      };
+
+      var imgs = Array.prototype.slice.call(splashScreen.querySelectorAll('.splash-scene img'));
+      var readyPromises = imgs.map(function (img) {
+        if (img.complete) return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+        return new Promise(function (res) {
+          img.addEventListener('load', function () {
+            if (img.decode) img.decode().catch(function () {}).finally(res);
+            else res();
+          }, { once: true });
+          img.addEventListener('error', res, { once: true });
+        });
+      });
+
+      Promise.race([
+        Promise.all(readyPromises),
+        new Promise(function (res) { setTimeout(res, 180); })
+      ]).then(function () {
+        requestAnimationFrame(function () { requestAnimationFrame(bootIntro); });
+      });
+
+      var splashDone = false;
+      var preventScroll = function (e) { if (!splashDone) e.preventDefault(); };
+      window.addEventListener('wheel', preventScroll, { passive: false });
+      window.addEventListener('touchmove', preventScroll, { passive: false });
+
+      var handleSplash = function (e) {
+        if (splashDone) return;
+        if (e.type === 'wheel' && e.deltaY <= 0) return;
+        if (e.type === 'keydown' && ['ArrowDown', 'PageDown', 'Space', 'Enter', ' '].indexOf(e.key) === -1) return;
+
+        splashDone = true;
+        var scrollInd = splashScreen.querySelector('.splash-scroll-indicator');
+        if (scrollInd) {
+          scrollInd.style.setProperty('animation', 'none', 'important');
+          scrollInd.style.opacity = '0';
+        }
+        var lockup = splashScreen.querySelector('.splash-collection-lockup');
+        if (lockup) {
+          lockup.style.opacity = '0';
+          lockup.style.transform = 'translate3d(0, 10px, 0)';
+        }
+        splashLogo.style.setProperty('animation', 'none');
+        splashLogo.style.opacity = '1';
+
+        var navRect = navLogoImg.getBoundingClientRect();
+        var logoRect = splashLogo.getBoundingClientRect();
+        var xT = navRect.left + (navRect.width / 2) - (logoRect.left + (logoRect.width / 2));
+        var yT = navRect.top + (navRect.height / 2) - (logoRect.top + (logoRect.height / 2));
+        var sc = Math.max(navRect.width / logoRect.width, 0.2);
+
+        splashLogo.style.transform = 'translate3d(' + xT + 'px, ' + yT + 'px, 0) scale3d(' + sc + ', ' + sc + ', 1)';
+
+        setTimeout(function () {
+          splashLogo.style.opacity = '0';
+          navLogoImg.style.transition = 'opacity 0.5s ease';
+          navLogoImg.style.opacity = '1';
+          splashScreen.classList.add('scrolled');
+          if (typeof triggerHeroRevealAnimation === 'function') triggerHeroRevealAnimation();
+
+          setTimeout(function () {
+            document.documentElement.classList.remove('xmas-splash-lock');
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+            window.removeEventListener('wheel', preventScroll);
+            window.removeEventListener('touchmove', preventScroll);
+            if (typeof stopSnow === 'function') { stopSnow(); stopSnow = null; }
+          }, 800);
+        }, 900);
+
+        window.removeEventListener('wheel', handleSplash);
+        window.removeEventListener('touchmove', handleSplash);
+        window.removeEventListener('touchstart', handleSplash);
+        window.removeEventListener('keydown', handleSplash);
+      };
+
+      window.addEventListener('wheel', handleSplash, { passive: false });
+      window.addEventListener('touchmove', handleSplash, { passive: false });
+      window.addEventListener('touchstart', handleSplash, { passive: false });
+      window.addEventListener('keydown', handleSplash);
+      var btn = splashScreen.querySelector('.splash-scroll-indicator');
+      if (btn) btn.addEventListener('click', handleSplash);
+    })();
+  </script>
 
   <!-- 1. HERO SECTION -->
   <section class="xmas-hero-section" id="home">
@@ -1316,7 +1592,7 @@
   </div>
 
   <script src="./config.js" defer=""></script>
-  <script src="./script.js" defer=""></script>
+  <script src="./script.js?v=20261214e" defer=""></script>
 
   <!-- AI VIRTUAL STYLIST FLOATING BUTTON -->
   <a href="ai-stylist.html" class="ai-fab">

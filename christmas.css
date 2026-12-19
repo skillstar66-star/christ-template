@@ -139,98 +139,75 @@ body.xmas-theme [class*="fa-"] {
 @keyframes xmasHeroBadgeIn {
   0% {
     opacity: 0;
-    transform: translateY(-22px) scale(0.88);
-    filter: blur(6px);
-  }
-  60% {
-    transform: translateY(2px) scale(1.02);
-    filter: blur(0);
+    transform: translate3d(0, -18px, 0) scale3d(0.92, 0.92, 1);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 @keyframes xmasHeroTitleLine1 {
   0% {
     opacity: 0;
-    transform: translateY(30px);
-    letter-spacing: 3px;
-    filter: blur(8px);
+    transform: translate3d(0, 24px, 0) scale3d(0.98, 0.98, 1);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
-    letter-spacing: 0.2px;
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 @keyframes xmasHeroTitleLine2 {
   0% {
     opacity: 0;
-    transform: translateY(24px) scale(0.96);
-    filter: blur(8px);
+    transform: translate3d(0, 20px, 0) scale3d(0.96, 0.96, 1);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 @keyframes xmasHeroDividerExpand {
   0% {
     opacity: 0;
-    transform: scaleX(0);
-  }
-  60% {
-    opacity: 1;
-    transform: scaleX(1.08);
+    transform: scale3d(0, 1, 1);
   }
   100% {
     opacity: 1;
-    transform: scaleX(1);
+    transform: scale3d(1, 1, 1);
   }
 }
 
 @keyframes xmasHeroSubtitleIn {
   0% {
     opacity: 0;
-    transform: translateY(20px);
-    filter: blur(6px);
+    transform: translate3d(0, 18px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes xmasHeroBtnIn {
   0% {
     opacity: 0;
-    transform: translateY(25px) scale(0.92);
-  }
-  70% {
-    transform: translateY(-2px) scale(1.02);
+    transform: translate3d(0, 18px, 0) scale3d(0.95, 0.95, 1);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 @keyframes xmasTreeStarPulse {
   0%, 100% {
-    transform: scale(1);
-    filter: drop-shadow(0 2px 8px rgba(252, 226, 138, 0.7));
+    transform: scale3d(1, 1, 1);
   }
   50% {
-    transform: scale(1.18) rotate(4deg);
-    filter: drop-shadow(0 0 16px rgba(255, 235, 150, 1));
+    transform: scale3d(1.12, 1.12, 1) rotate(3deg);
   }
 }
 
@@ -2094,20 +2071,562 @@ body.xmas-theme [class*="fa-"] {
   box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2) !important;
 }
 
-/* ── CHRISTMAS SPLASH SCREEN ── */
+/* ── CHRISTMAS SPLASH SCREEN (LAYERED INTRO) ── */
+html.xmas-splash-lock,
+html.xmas-splash-lock body {
+  overflow: hidden !important;
+  scrollbar-gutter: auto !important;
+}
+
 .splash-screen,
 .xmas-theme .splash-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
   background-color: #1a0205 !important;
-  background-image: url('assets/christmas/splash_bg.jpg') !important;
+  background-image: url('assets/christmas/intro/intro-bg.webp') !important;
   background-size: cover !important;
-  background-position: center !important;
+  background-position: center bottom !important;
   background-repeat: no-repeat !important;
+  overflow: hidden;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.splash-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+  contain: layout style paint;
+}
+
+.splash-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.splash-screen.splash-ready .splash-snow-canvas {
+  opacity: 1;
+}
+
+.splash-screen.scrolled .splash-snow-canvas {
+  opacity: 0;
+}
+
+.splash-obj {
+  opacity: 0;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+}
+
+.splash-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.splash-logo-img {
+  opacity: 0;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition:
+    transform 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.splash-collection-lockup {
+  margin-top: clamp(16px, 2.6vh, 26px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.3vh, 13px);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.splash-collection-title {
+  margin: 0;
+  font-family: 'Cinzel', 'Playfair Display', Georgia, serif;
+  font-size: clamp(13px, 1.75vw, 22px);
+  font-weight: 400;
+  letter-spacing: clamp(4.5px, 0.72vw, 9px);
+  text-transform: uppercase;
+  color: #F4E4C3;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.splash-collection-sub {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(10px, 1vw, 13px);
+  font-weight: 300;
+  letter-spacing: clamp(3.5px, 0.52vw, 6.5px);
+  text-transform: uppercase;
+  color: rgba(235, 209, 134, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.splash-collection-divider {
+  position: relative;
+  margin-top: clamp(4px, 0.8vh, 8px);
+  width: clamp(170px, 22vw, 270px);
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(235, 209, 134, 0) 0%, rgba(235, 209, 134, 0.85) 100%);
+  transform-origin: right center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.splash-divider-line:last-child {
+  background: linear-gradient(90deg, rgba(235, 209, 134, 0.85) 0%, rgba(235, 209, 134, 0) 100%);
+  transform-origin: left center;
+}
+
+.splash-divider-star {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 -2px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.splash-divider-star::before {
+  content: '';
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 195, 0.85) 0%, rgba(255, 190, 90, 0.42) 38%, rgba(255, 150, 45, 0) 74%);
+  pointer-events: none;
+}
+
+.splash-scroll-indicator {
+  z-index: 10;
+  opacity: 0;
+  cursor: pointer;
+  animation: none !important;
+  will-change: transform, opacity;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* 1. Soft-focus Christmas Tree (Right Mid-Background) */
+.splash-bg-tree {
+  position: absolute;
+  right: clamp(2%, 4vw, 5.5%);
+  bottom: clamp(14%, 19vh, 23%);
+  width: clamp(120px, 16.5vw, 250px);
+  z-index: 2;
+}
+
+.splash-bg-tree img {
+  width: 100%;
+  height: auto;
+  display: block;
+  opacity: 0.94;
+}
+
+/* 2. Top-Left Snowy Branch & Hanging Ornaments Anchor */
+.splash-corner-tl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(200px, 28vw, 430px);
+  aspect-ratio: 557 / 525;
+  z-index: 4;
+}
+
+.splash-top-branch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  display: block;
+  z-index: 3;
+}
+
+.splash-top-red-bauble {
+  position: absolute;
+  left: 11%;
+  top: 5%;
+  width: 38%;
+  height: auto;
+  display: block;
+  z-index: 4;
+  transform-origin: top center;
+}
+
+.splash-top-gold-bauble {
+  position: absolute;
+  left: 52%;
+  top: 5%;
+  width: 22%;
+  height: auto;
+  display: block;
+  z-index: 2;
+  transform-origin: top center;
+}
+
+/* 3. Bottom-Left Red Satin Ribbon */
+.splash-ribbon {
+  position: absolute;
+  left: 0;
+  bottom: clamp(1.2%, 2.6vh, 4.2%);
+  width: clamp(190px, 34vw, 500px);
+  height: auto;
+  display: block;
+  z-index: 5;
+}
+
+/* 4. Bottom-Right Snowy Branch & Red Lotus Bauble Anchor */
+.splash-corner-br {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(210px, 28vw, 440px);
+  height: clamp(175px, 24vw, 380px);
+  z-index: 5;
+}
+
+.splash-bottom-branch {
+  position: absolute;
+  right: 0;
+  bottom: 16%;
+  width: 76%;
+  height: auto;
+  display: block;
+  z-index: 2;
+}
+
+.splash-bottom-red-bauble {
+  position: absolute;
+  right: 17%;
+  bottom: 4%;
+  width: 41%;
+  height: auto;
+  display: block;
+  z-index: 3;
+}
+
+.splash-br-glow {
+  position: absolute;
+  right: 52%;
+  bottom: 11%;
+  width: 24%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 243, 200, 0.98) 0%, rgba(255, 195, 90, 0.72) 28%, rgba(255, 140, 40, 0) 72%);
+  z-index: 2;
+  mix-blend-mode: screen;
+}
+
+/* ── BUTTER-SMOOTH GPU-ONLY KEYFRAMES ── */
+@keyframes xmasIntroTreeIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale3d(0.9, 0.9, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes xmasIntroTopBranchIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-65px, -50px, 0) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes xmasIntroBaubleDropRed {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -44px, 0) scale3d(0.9, 0.9, 1) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotate(0deg);
+  }
+}
+
+@keyframes xmasIntroBaubleDropGold {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -40px, 0) scale3d(0.9, 0.9, 1) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotate(0deg);
+  }
+}
+
+@keyframes xmasIntroRibbonIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-85px, 12px, 0) scale3d(0.96, 0.96, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes xmasIntroBottomBranchIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(78px, 12px, 0) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes xmasIntroBottomBaubleIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(44px, -32px, 0) rotate(14deg) scale3d(0.88, 0.88, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes xmasIntroGlowIn {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.45, 0.45, 1);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes xmasIntroGlowPulse {
+  0%, 100% {
+    opacity: 0.86;
+    transform: scale3d(0.96, 0.96, 1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale3d(1.06, 1.06, 1);
+  }
+}
+
+@keyframes xmasIntroLogoIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale3d(0.94, 0.94, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes xmasIntroCollectionTitleIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale3d(1.06, 1.06, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes xmasIntroComingSoonIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes xmasIntroDividerLineIn {
+  0% {
+    opacity: 0;
+    transform: scale3d(0, 1, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes xmasIntroStarPop {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.25, 0.25, 1) rotate(-30deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1) rotate(0deg);
+  }
+}
+
+@keyframes xmasIntroStarTwinkle {
+  0%, 100% {
+    opacity: 0.88;
+    transform: scale3d(0.95, 0.95, 1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale3d(1.12, 1.12, 1);
+  }
+}
+
+@keyframes xmasIntroScrollIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Fluid overlapping Expo-Out cadence (snappy immediate start) */
+.splash-screen.splash-ready .splash-bg-tree {
+  animation: xmasIntroTreeIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both;
+}
+
+.splash-screen.splash-ready .splash-top-branch {
+  animation: xmasIntroTopBranchIn 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+.splash-screen.splash-ready .splash-top-red-bauble {
+  animation: xmasIntroBaubleDropRed 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.30s both;
+}
+
+.splash-screen.splash-ready .splash-top-gold-bauble {
+  animation: xmasIntroBaubleDropGold 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
+}
+
+.splash-screen.splash-ready .splash-ribbon {
+  animation: xmasIntroRibbonIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.58s both;
+}
+
+.splash-screen.splash-ready .splash-bottom-branch {
+  animation: xmasIntroBottomBranchIn 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.72s both;
+}
+
+.splash-screen.splash-ready .splash-bottom-red-bauble {
+  animation: xmasIntroBottomBaubleIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.86s both;
+}
+
+.splash-screen.splash-ready .splash-br-glow {
+  animation:
+    xmasIntroGlowIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.92s both,
+    xmasIntroGlowPulse 3.6s cubic-bezier(0.37, 0, 0.63, 1) 1.9s infinite;
+}
+
+.splash-screen.splash-ready .splash-logo-img {
+  animation: xmasIntroLogoIn 1.0s cubic-bezier(0.16, 1, 0.3, 1) 1.04s both;
+}
+
+.splash-screen.splash-ready .splash-collection-title {
+  animation: xmasIntroCollectionTitleIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) 1.24s both;
+}
+
+.splash-screen.splash-ready .splash-collection-sub {
+  animation: xmasIntroComingSoonIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1.40s both;
+}
+
+.splash-screen.splash-ready .splash-divider-line {
+  animation: xmasIntroDividerLineIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1.52s both;
+}
+
+.splash-screen.splash-ready .splash-divider-star {
+  animation:
+    xmasIntroStarPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1.58s both,
+    xmasIntroStarTwinkle 3.2s cubic-bezier(0.37, 0, 0.63, 1) 2.5s infinite;
+}
+
+.splash-screen.splash-ready .splash-scroll-indicator {
+  animation: xmasIntroScrollIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1.72s both !important;
+}
+
+@media (max-width: 768px) {
+  .splash-corner-tl {
+    width: clamp(165px, 48vw, 250px);
+  }
+
+  .splash-bg-tree {
+    right: 2%;
+    bottom: 18%;
+    width: clamp(95px, 28vw, 150px);
+  }
+
+  .splash-ribbon {
+    bottom: 2.5%;
+    width: clamp(165px, 50vw, 260px);
+  }
+
+  .splash-corner-br {
+    width: clamp(170px, 48vw, 255px);
+    height: clamp(150px, 42vw, 225px);
+  }
+}
+
+.splash-scroll-indicator {
+  bottom: clamp(18px, 3.2vh, 34px) !important;
+  padding: 9px 20px 11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(36, 4, 9, 0.72), rgba(22, 2, 6, 0.80));
+  border: 1px solid rgba(236, 201, 116, 0.28);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
 .splash-scroll-text {
   color: #ECC974 !important;
   letter-spacing: 2.5px !important;
   font-family: var(--xmas-font-body) !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
 }
 
 .splash-scroll-mouse {

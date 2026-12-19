@@ -4107,17 +4107,50 @@ document.addEventListener('DOMContentLoaded', () => {
   const splashLogo = document.getElementById('splashLogo');
   const navLogoImg = document.getElementById('navLogoImg');
 
-  if (splashScreen && splashLogo && navLogoImg) {
-    const hasSplashPlayed = sessionStorage.getItem('splashPlayed') === 'true';
+  if (splashScreen && splashLogo && navLogoImg && splashScreen.dataset.introWired !== '1') {
+    const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const isReload = !!(navEntry && navEntry.type === 'reload');
+    const hasSplashPlayed = !isReload && sessionStorage.getItem('xmasIntroPlayed') === 'true';
 
     if (document.getElementById('home') && !hasSplashPlayed) {
-      sessionStorage.setItem('splashPlayed', 'true');
+      sessionStorage.setItem('xmasIntroPlayed', 'true');
       navLogoImg.style.opacity = '0';
       navLogoImg.style.transition = 'opacity 0.5s ease';
 
-      // Strictly prevent scrolling before and during animation
+      // Strictly prevent scrolling & scrollbar gutter shift during intro
+      document.documentElement.classList.add('xmas-splash-lock');
       document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
+
+      // Decode intro object layers and wait 2 frames for GPU texture upload before animating
+      let stopSnowfall = null;
+      const startIntroSequence = () => {
+        if (!splashScreen.classList.contains('splash-ready')) {
+          splashScreen.classList.add('splash-ready');
+          if (!stopSnowfall) {
+            stopSnowfall = initSplashSnowfall(splashScreen);
+          }
+        }
+      };
+
+      const introImages = Array.from(splashScreen.querySelectorAll('.splash-scene img'));
+      const decodePromises = introImages.map((img) => {
+        if (img.complete) {
+          return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+        }
+        return new Promise((resolve) => {
+          img.addEventListener('load', () => {
+            if (img.decode) img.decode().catch(() => {}).finally(resolve);
+            else resolve();
+          }, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      });
+
+      const introTimeout = new Promise((resolve) => setTimeout(resolve, 450));
+      Promise.race([Promise.all(decodePromises), introTimeout]).then(() => {
+        requestAnimationFrame(() => requestAnimationFrame(startIntroSequence));
+      });
 
       let splashDone = false;
 
@@ -4132,12 +4165,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (splashDone) return;
 
         if (e.type === 'wheel' && e.deltaY <= 0) return;
+        if (e.type === 'keydown' && !['ArrowDown', 'PageDown', 'Space', 'Enter', ' '].includes(e.key)) return;
 
         splashDone = true;
 
-        // Hide scroll indicator immediately
+        // Hide scroll indicator and collection lockup immediately
         const scrollInd = splashScreen.querySelector('.splash-scroll-indicator');
-        if (scrollInd) scrollInd.style.opacity = '0';
+        if (scrollInd) {
+          scrollInd.style.setProperty('animation', 'none', 'important');
+          scrollInd.style.opacity = '0';
+        }
+        const collectionLockup = splashScreen.querySelector('.splash-collection-lockup');
+        if (collectionLockup) {
+          collectionLockup.style.opacity = '0';
+          collectionLockup.style.transform = 'translateY(10px)';
+        }
+        splashLogo.style.setProperty('animation', 'none');
+        splashLogo.style.opacity = '1';
 
         const navRect = navLogoImg.getBoundingClientRect();
         const logoRect = splashLogo.getBoundingClientRect();
@@ -4146,7 +4190,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const yTranslate = navRect.top + (navRect.height / 2) - (logoRect.top + logoRect.height / 2);
         const scale = navRect.width / logoRect.width;
 
-        splashLogo.style.transform = `translate(${xTranslate}px, ${yTranslate}px) scale(${Math.max(scale, 0.2)})`;
+        splashLogo.style.transform = `translate3d(${xTranslate}px, ${yTranslate}px, 0) scale3d(${Math.max(scale, 0.2)}, ${Math.max(scale, 0.2)}, 1)`;
 
         // Wait for the logo to reach the destination
         setTimeout(() => {
@@ -4158,21 +4202,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
           // Restore scrolling only after the splash background is gone
           setTimeout(() => {
+            document.documentElement.classList.remove('xmas-splash-lock');
             document.documentElement.style.overflow = '';
             document.body.style.overflow = '';
             window.removeEventListener('wheel', preventScroll);
             window.removeEventListener('touchmove', preventScroll);
+            if (typeof stopSnowfall === 'function') {
+              stopSnowfall();
+              stopSnowfall = null;
+            }
           }, 800);
         }, 950);
 
         window.removeEventListener('wheel', handleSplash);
         window.removeEventListener('touchmove', handleSplash);
         window.removeEventListener('touchstart', handleSplash);
+        window.removeEventListener('keydown', handleSplash);
       };
 
       window.addEventListener('wheel', handleSplash, { passive: false });
       window.addEventListener('touchmove', handleSplash, { passive: false });
       window.addEventListener('touchstart', handleSplash, { passive: false });
+      window.addEventListener('keydown', handleSplash);
+
+      const scrollIndBtn = splashScreen.querySelector('.splash-scroll-indicator');
+      if (scrollIndBtn) {
+        scrollIndBtn.addEventListener('click', handleSplash);
+      }
     } else {
       splashScreen.style.display = 'none';
       navLogoImg.style.opacity = '1';
@@ -4180,6 +4236,171 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 });
+
+function initSplashSnowfall(splashScreen) {
+  const canvas = splashScreen ? splashScreen.querySelector('#splashSnowCanvas') : null;
+  if (!canvas) return () => {};
+
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return () => {};
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let rafId = null;
+  let running = true;
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = splashScreen.clientWidth || window.innerWidth;
+    height = splashScreen.clientHeight || window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  resize();
+
+  // Pre-render offscreen snow sprites once for locked 60/120fps drawImage performance
+  const createCrystalSprite = (warm) => {
+    const size = 48;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const half = size / 2;
+    const r = 18;
+
+    g.translate(half, half);
+    g.strokeStyle = warm ? '#FFF2D6' : '#FFFFFF';
+    g.lineWidth = 1.9;
+    g.lineCap = 'round';
+
+    const branchPos = r * 0.58;
+    const branchLen = r * 0.34;
+
+    g.beginPath();
+    for (let arm = 0; arm < 6; arm++) {
+      const theta = (arm * Math.PI) / 3;
+      const cos = Math.cos(theta);
+      const sin = Math.sin(theta);
+
+      g.moveTo(0, 0);
+      g.lineTo(cos * r, sin * r);
+
+      const bx = cos * branchPos;
+      const by = sin * branchPos;
+      g.moveTo(bx, by);
+      g.lineTo(bx + Math.cos(theta + 0.68) * branchLen, by + Math.sin(theta + 0.68) * branchLen);
+      g.moveTo(bx, by);
+      g.lineTo(bx + Math.cos(theta - 0.68) * branchLen, by + Math.sin(theta - 0.68) * branchLen);
+    }
+    g.stroke();
+
+    g.fillStyle = 'rgba(255, 250, 240, 0.92)';
+    g.beginPath();
+    g.arc(0, 0, 2.2, 0, Math.PI * 2);
+    g.fill();
+    return c;
+  };
+
+  const createDotSprite = (warm) => {
+    const size = 24;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const half = size / 2;
+    const grad = g.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0, warm ? 'rgba(255, 244, 220, 1)' : 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.5, warm ? 'rgba(255, 244, 220, 0.45)' : 'rgba(255, 255, 255, 0.45)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  };
+
+  const crystalSprites = [createCrystalSprite(false), createCrystalSprite(true)];
+  const dotSprites = [createDotSprite(false), createDotSprite(true)];
+
+  const isCompact = width < 768;
+  const dotCount = isCompact ? 34 : 58;
+  const crystalCount = isCompact ? 14 : 24;
+
+  const createFlake = (isCrystal, randomY) => {
+    const size = isCrystal ? 9 + Math.random() * 14 : 3.2 + Math.random() * 6.5;
+    return {
+      isCrystal,
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : -24 - Math.random() * (height * 0.25),
+      size,
+      speedY: isCrystal ? 0.55 + Math.random() * 0.8 : 0.45 + Math.random() * 1.05,
+      driftAmp: 0.28 + Math.random() * 0.65,
+      driftFreq: 0.008 + Math.random() * 0.014,
+      phase: Math.random() * Math.PI * 2,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.016,
+      alpha: isCrystal ? 0.42 + Math.random() * 0.46 : 0.28 + Math.random() * 0.58,
+      warmIdx: Math.random() < 0.25 ? 1 : 0
+    };
+  };
+
+  const flakes = [];
+  for (let i = 0; i < dotCount; i++) flakes.push(createFlake(false, true));
+  for (let i = 0; i < crystalCount; i++) flakes.push(createFlake(true, true));
+
+  let lastTime = performance.now();
+  let elapsedFrames = 0;
+
+  const render = (now) => {
+    if (!running) return;
+    // Delta-time normalization ensures identical butter-smooth speed on 60Hz, 120Hz, and 144Hz displays
+    const dt = Math.min((now - lastTime) / 16.6667, 2.5);
+    lastTime = now;
+    elapsedFrames += dt;
+
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.y += f.speedY * dt;
+      f.x += Math.sin(elapsedFrames * f.driftFreq + f.phase) * f.driftAmp * dt;
+      f.angle += f.spin * dt;
+
+      if (f.y > height + 28) {
+        flakes[i] = createFlake(f.isCrystal, false);
+        continue;
+      }
+      if (f.x < -24) f.x = width + 24;
+      else if (f.x > width + 24) f.x = -24;
+
+      ctx.globalAlpha = f.alpha;
+      if (f.isCrystal) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle);
+        const s = f.size;
+        ctx.drawImage(crystalSprites[f.warmIdx], -s * 0.5, -s * 0.5, s, s);
+        ctx.restore();
+      } else {
+        const s = f.size;
+        ctx.drawImage(dotSprites[f.warmIdx], f.x - s * 0.5, f.y - s * 0.5, s, s);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    rafId = requestAnimationFrame(render);
+  };
+
+  window.addEventListener('resize', resize);
+  rafId = requestAnimationFrame(render);
+
+  return () => {
+    running = false;
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    window.removeEventListener('resize', resize);
+  };
+}
 
 function triggerHeroRevealAnimation() {
   const heroContent = document.querySelector('.xmas-hero-content');
