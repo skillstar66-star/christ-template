@@ -344,4 +344,23 @@
     </div>
   </div>
 
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-menu-header">
+      <span style="font-family: 'Playfair Display', serif; color: #C9A84C; font-size: 18px; letter-spacing: 2px;">ROKEA by RK</span>
+      <span class="menu-close" onclick="toggleMobileMenu()">×</span>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a href="index.html" onclick="toggleMobileMenu()">Home</a></li>
+      <li><a href="collections.html" onclick="toggleMobileMenu()">Products</a></li>
+      <li><a href="custom-blouse-order.html" onclick="toggleMobileMenu()">Custom Blouse</a></li>
+      <li><a href="about.html" onclick="toggleMobileMenu()">About</a></li>
+      <li><a href="contact.html" onclick="toggleMobileMenu()">Contact</a></li>
+    </ul>
+  </div>
+  <script>
+    window.toggleMobileMenu = () => {
+      const menu = document.getElementById('mobileMenu');
+      if (menu) menu.classList.toggle('active');
+    };
+  </script>
 </body></html>
