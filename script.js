@@ -44,10 +44,10 @@ function cleanProductDescription(desc) { return desc || ""; }
 function extractPriceFromDesc(desc) { return 0; }
 
 // --- SEO & Image Optimization Helpers ---
-function optimizeImageUrl(url) {
+function optimizeImageUrl(url, width = 800) {
   if (!url) return '';
-  if (url.includes('cloudinary.com') && !url.includes('f_auto,q_auto')) {
-    return url.replace('/upload/', '/upload/f_auto,q_auto/');
+  if (url.includes('cloudinary.com') && !url.includes('f_auto')) {
+    return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width},c_limit/`);
   }
   return url;
 }

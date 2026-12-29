@@ -76,7 +76,7 @@ body {
   position: fixed;
   inset: 0;
   background-color: var(--dark);
-  background-image: url('image copy 3.png');
+  background-image: url('assets/optimized/style_bg_3.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -3952,7 +3952,7 @@ section {
 .newsletter {
   position: relative;
   background-color: var(--maroon);
-  background-image: url('image copy 6.png');
+  background-image: url('assets/optimized/style_bg_6.jpg');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -4016,7 +4016,7 @@ section {
 /* ── FOOTER ── */
 footer {
   position: relative;
-  background-image: url('image copy 7.png');
+  background-image: url('assets/optimized/style_bg_7.jpg');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -4402,7 +4402,7 @@ footer::before {
   border-radius: 0 !important;
   max-height: none !important;
   animation: drawerIn 0.4s ease-out;
-  background-image: url('image copy 8.png');
+  background-image: url('assets/optimized/style_bg_8.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4430,7 +4430,7 @@ footer::before {
 }
 
 .lead-image {
-  background-image: url('file:///C:/Users/ramcs/.gemini/antigravity-ide/brain/3cc841e4-edef-4ec8-8c95-a451de0762ff/lead_diwali_jewellery_1789032929447.png'), url('lead_diwali_jewellery.png'), url('temple_jewellery_set.png');
+  background-image: url('assets/christmas/lead_jewellery.jpg'), url('temple_jewellery_set.png');
   background-size: cover;
   background-position: center;
   position: relative;
@@ -4499,7 +4499,7 @@ footer::before {
   padding: 32px 32px 24px 32px;
   position: relative;
   background-color: #FFFDF7;
-  background-image: url('image copy.png');
+  background-image: url('assets/optimized/style_bg_lead.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
